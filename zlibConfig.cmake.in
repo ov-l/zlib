@@ -38,3 +38,21 @@ else(ZLIB_FIND_COMPONENTS)
         string(APPEND ZLIB_NOT_FOUND_MESSAGE "specify COMPONENTS shared in your find_package call")
     endif(NOT TARGET ZLIB::ZLIBSTATIC)
 endif(ZLIB_FIND_COMPONENTS)
+
+# The result variables of CMake's FindZLIB module, so a consumer written against the module keeps
+# working when it resolves this config instead (CMAKE_FIND_PACKAGE_PREFER_CONFIG, or ZLIB_DIR set).
+# libpng, for one, compiles pnglibconf.c against ZLIB_INCLUDE_DIRS.
+if(NOT DEFINED ZLIB_FOUND OR ZLIB_FOUND)
+    if(TARGET ZLIB::ZLIB)
+        set(_ZLIB_target ZLIB::ZLIB)
+    else(TARGET ZLIB::ZLIB)
+        set(_ZLIB_target ZLIB::ZLIBSTATIC)
+    endif(TARGET ZLIB::ZLIB)
+
+    get_target_property(ZLIB_INCLUDE_DIRS ${_ZLIB_target} INTERFACE_INCLUDE_DIRECTORIES)
+    set(ZLIB_INCLUDE_DIR "${ZLIB_INCLUDE_DIRS}")
+    set(ZLIB_LIBRARIES ${_ZLIB_target})
+    set(ZLIB_LIBRARY ${_ZLIB_target})
+    set(ZLIB_VERSION_STRING "@zlib_VERSION@")
+    unset(_ZLIB_target)
+endif(NOT DEFINED ZLIB_FOUND OR ZLIB_FOUND)
